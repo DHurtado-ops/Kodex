@@ -7,18 +7,43 @@ await initDb();
 if (Astro.request.method === 'POST') {
   try {
     const data = await Astro.request.formData();
-    const name = data.get('name');
-    const clientId = data.get('clientId');
-    const status = data.get('status');
-    const progress = data.get('progress');
-    
-    if (name && clientId) {
-      await Project.create({
-        name: name,
-        clientId: parseInt(clientId.toString(), 10),
-        status: status || 'En progreso',
-        progress: parseInt((progress || '0').toString(), 10)
-      });
+    const action = data.get('_action');
+
+    if (action === 'delete') {
+      const id = data.get('id');
+      if (id) {
+        await Project.destroy({ where: { id: parseInt(id.toString(), 10) } });
+      }
+    } 
+    else if (action === 'update') {
+      const id = data.get('id');
+      const name = data.get('name');
+      const status = data.get('status');
+      const progress = data.get('progress');
+      
+      if (id && name) {
+        await Project.update({
+          name: name.toString(),
+          status: status ? status.toString() : 'En progreso',
+          progress: parseInt((progress || '0').toString(), 10)
+        }, { where: { id: parseInt(id.toString(), 10) } });
+      }
+    }
+    else {
+      // Creación (acción por defecto o "create")
+      const name = data.get('name');
+      const clientId = data.get('clientId');
+      const status = data.get('status');
+      const progress = data.get('progress');
+      
+      if (name && clientId) {
+        await Project.create({
+          name: name.toString(),
+          clientId: parseInt(clientId.toString(), 10),
+          status: status ? status.toString() : 'En progreso',
+          progress: parseInt((progress || '0').toString(), 10)
+        });
+      }
     }
   } catch (error) {
     console.error(error);
@@ -68,6 +93,8 @@ const getBadgeClass = (status: string) => {
         <button class="close-btn" onclick="document.getElementById('newProjectModal').style.display='none'"><i class="ph ph-x"></i></button>
       </div>
       <form method="POST" class="settings-form">
+        <input type="hidden" name="_action" value="create" />
+        
         <div class="form-group">
           <label for="name">Nombre del Proyecto</label>
           <input type="text" id="name" name="name" class="form-control" required />
@@ -106,6 +133,45 @@ const getBadgeClass = (status: string) => {
     </div>
   </div>
 
+  <!-- Modal para editar proyecto -->
+  <div id="editProjectModal" class="modal-overlay" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Editar Proyecto</h2>
+        <button class="close-btn" onclick="document.getElementById('editProjectModal').style.display='none'"><i class="ph ph-x"></i></button>
+      </div>
+      <form method="POST" class="settings-form">
+        <input type="hidden" name="_action" value="update" />
+        <input type="hidden" name="id" id="edit_id" value="" />
+        
+        <div class="form-group">
+          <label for="edit_name">Nombre del Proyecto</label>
+          <input type="text" id="edit_name" name="name" class="form-control" required />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="edit_status">Estado</label>
+            <select id="edit_status" name="status" class="form-control">
+              <option value="En progreso">En progreso</option>
+              <option value="En revisión">En revisión</option>
+              <option value="Completado">Completado</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="edit_progress">Progreso (%)</label>
+            <input type="number" id="edit_progress" name="progress" min="0" max="100" class="form-control" />
+          </div>
+        </div>
+
+        <div class="form-actions" style="margin-top: 1rem;">
+          <button type="button" class="btn-outline" onclick="document.getElementById('editProjectModal').style.display='none'">Cancelar</button>
+          <button type="submit" class="btn-primary">Guardar Cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div class="content-panel">
     <div class="table-responsive">
       <table class="data-table">
@@ -136,8 +202,24 @@ const getBadgeClass = (status: string) => {
                   <span class="progress-text">{project.progress}%</span>
                 </td>
                 <td>
-                  <button class="icon-btn"><i class="ph ph-pencil-simple"></i></button>
-                  <button class="icon-btn"><i class="ph ph-dots-three-vertical"></i></button>
+                  <div style="display: flex; gap: 0.5rem;">
+                    <!-- Botón Editar -->
+                    <button type="button" class="icon-btn edit-btn" 
+                      data-id={project.id}
+                      data-name={project.name}
+                      data-status={project.status}
+                      data-progress={project.progress}
+                    >
+                      <i class="ph ph-pencil-simple"></i>
+                    </button>
+                    
+                    <!-- Botón Eliminar -->
+                    <form method="POST" style="margin: 0;" onsubmit="return confirm('¿Estás seguro de que deseas eliminar este proyecto?');">
+                      <input type="hidden" name="_action" value="delete" />
+                      <input type="hidden" name="id" value={project.id} />
+                      <button type="submit" class="icon-btn delete-btn"><i class="ph ph-trash"></i></button>
+                    </form>
+                  </div>
                 </td>
               </tr>
             );
@@ -182,6 +264,7 @@ const getBadgeClass = (status: string) => {
 
   .icon-btn { background: transparent; border: none; color: var(--text-secondary); font-size: 1.25rem; cursor: pointer; padding: 0.25rem; border-radius: var(--radius-md); transition: all var(--transition-fast); }
   .icon-btn:hover { background-color: var(--bg-card-hover); color: var(--text-primary); }
+  .delete-btn:hover { color: #ef4444; }
 
   /* Modal Styles */
   .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); z-index: 1000; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(5px); }
@@ -199,3 +282,26 @@ const getBadgeClass = (status: string) => {
   .form-actions { display: flex; justify-content: flex-end; gap: 1rem; }
   .form-actions .btn-outline { width: auto; padding: 0.5rem 1rem; background: transparent; border: 1px solid var(--border-color); border-radius: var(--radius-md); color: var(--text-primary); cursor: pointer; }
 </style>
+
+<script>
+  // Manejo de botones de edición
+  document.addEventListener('DOMContentLoaded', () => {
+    const editBtns = document.querySelectorAll('.edit-btn');
+    const modal = document.getElementById('editProjectModal');
+    
+    if (editBtns && modal) {
+      editBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          // Rellenar los campos del modal
+          (document.getElementById('edit_id') as HTMLInputElement).value = btn.getAttribute('data-id') || '';
+          (document.getElementById('edit_name') as HTMLInputElement).value = btn.getAttribute('data-name') || '';
+          (document.getElementById('edit_status') as HTMLSelectElement).value = btn.getAttribute('data-status') || '';
+          (document.getElementById('edit_progress') as HTMLInputElement).value = btn.getAttribute('data-progress') || '';
+          
+          // Mostrar el modal
+          modal.style.display = 'flex';
+        });
+      });
+    }
+  });
+</script>
