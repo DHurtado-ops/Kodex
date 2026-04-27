@@ -1,0 +1,154 @@
+---
+import DashboardLayout from '../layouts/DashboardLayout.astro';
+import Card from '../components/Card.astro';
+import { initDb, Client, Project } from '../db/index.js';
+
+// Inicializar DB si no existe (crear tablas y datos de prueba)
+await initDb();
+
+// Obtener datos reales de la base de datos
+const totalClients = await Client.count();
+const totalProjects = await Project.count();
+const activeProjects = await Project.count({ where: { status: 'En progreso' } });
+---
+
+<DashboardLayout title="Inicio - Dashboard">
+  <div class="page-header">
+    <h1 class="page-title">Resumen General</h1>
+    <p>Bienvenido de nuevo, aquí tienes un vistazo rápido al rendimiento.</p>
+  </div>
+
+  <div class="dashboard-grid">
+    <Card 
+      title="Ventas Totales" 
+      value="$24,500.00" 
+      icon="ph-currency-dollar" 
+      iconColor="primary"
+      trend={{ value: "12%", isPositive: true, text: "vs mes anterior" }}
+    />
+    <Card 
+      title="Total Clientes" 
+      value={totalClients.toString()} 
+      icon="ph-users" 
+      iconColor="violet"
+      trend={{ value: "Nuevos", isPositive: true, text: "registrados recientemente" }}
+    />
+    <Card 
+      title="Proyectos Totales" 
+      value={totalProjects.toString()} 
+      icon="ph-folder-open" 
+      iconColor="emerald"
+    />
+    <Card 
+      title="Proyectos Activos" 
+      value={activeProjects.toString()} 
+      icon="ph-chart-line-up" 
+      iconColor="amber"
+    />
+  </div>
+
+  <div class="charts-section">
+    <div class="chart-card">
+      <h3 class="chart-title">Ingresos vs Gastos</h3>
+      <div class="chart-container">
+        <canvas id="revenueChart"></canvas>
+      </div>
+    </div>
+  </div>
+</DashboardLayout>
+
+<style>
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .charts-section {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .chart-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .chart-title {
+    font-size: 1.1rem;
+    margin-bottom: 1rem;
+    color: var(--text-primary);
+  }
+
+  .chart-container {
+    height: 300px;
+    width: 100%;
+    position: relative;
+  }
+</style>
+
+<script>
+  // Inicialización del gráfico con Chart.js
+  document.addEventListener('DOMContentLoaded', () => {
+    const ctx = document.getElementById('revenueChart');
+    if (ctx) {
+      // Configuramos colores usando las variables de CSS
+      const rootStyles = getComputedStyle(document.documentElement);
+      const primaryColor = rootStyles.getPropertyValue('--accent-primary').trim();
+      const violetColor = rootStyles.getPropertyValue('--accent-secondary').trim();
+      const textColor = rootStyles.getPropertyValue('--text-secondary').trim();
+      const gridColor = rootStyles.getPropertyValue('--border-color').trim();
+
+      new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul'],
+          datasets: [
+            {
+              label: 'Ingresos',
+              data: [12000, 19000, 15000, 22000, 18000, 25000, 24500],
+              borderColor: primaryColor || '#3b82f6',
+              backgroundColor: 'rgba(59, 130, 246, 0.1)',
+              borderWidth: 2,
+              tension: 0.4,
+              fill: true
+            },
+            {
+              label: 'Gastos',
+              data: [8000, 11000, 9000, 13000, 10000, 12000, 14000],
+              borderColor: violetColor || '#8b5cf6',
+              backgroundColor: 'transparent',
+              borderWidth: 2,
+              borderDash: [5, 5],
+              tension: 0.4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              labels: { color: textColor }
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: gridColor, drawBorder: false },
+              ticks: { color: textColor }
+            },
+            y: {
+              grid: { color: gridColor, drawBorder: false },
+              ticks: { color: textColor }
+            }
+          }
+        }
+      });
+    }
+  });
+</script>

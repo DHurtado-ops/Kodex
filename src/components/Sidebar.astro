@@ -1,0 +1,39 @@
+---
+import '../styles/sidebar.css';
+
+const pathname = new URL(Astro.request.url).pathname;
+const currentPath = pathname.slice(1); // remove the leading slash
+
+const navItems = [
+  { path: '', label: 'Inicio', icon: 'ph-house' },
+  { path: 'proyectos', label: 'Proyectos', icon: 'ph-folder' },
+  { path: 'clientes', label: 'Clientes', icon: 'ph-users' },
+  { path: 'configuracion', label: 'Configuración', icon: 'ph-gear' },
+];
+---
+
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <i class="ph-fill ph-hexagon logo-icon"></i>
+    <span class="logo-text">Bitex.</span>
+  </div>
+  
+  <nav class="sidebar-nav">
+    <ul>
+      {navItems.map((item) => {
+        // Active logic: if item.path is empty, it's active if currentPath is empty.
+        // Otherwise, it's active if currentPath starts with item.path.
+        const isActive = item.path === '' ? currentPath === '' : currentPath.startsWith(item.path);
+        
+        return (
+          <li>
+            <a href={`/${item.path}`} class={`nav-item ${isActive ? 'active' : ''}`}>
+              <i class={`ph ${item.icon} nav-icon`}></i>
+              <span class="nav-text">{item.label}</span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </nav>
+</aside>

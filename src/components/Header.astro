@@ -1,0 +1,38 @@
+---
+import '../styles/header.css';
+import { User } from '../db/index.js';
+
+// Intentamos obtener al usuario 1
+let user = null;
+try {
+  user = await User.findByPk(1);
+} catch (e) {
+  // Ignorar error si la DB aún no está sincronizada en el primer render
+}
+
+const fullName = user ? `${user.firstName} ${user.lastName}` : 'Diego Admin';
+const avatar = user?.avatar || 'https://i.pravatar.cc/150?img=11';
+---
+
+<header class="header">
+  <div class="search-bar">
+    <i class="ph ph-magnifying-glass search-icon"></i>
+    <input type="text" class="search-input" placeholder="Buscar..." />
+  </div>
+
+  <div class="header-actions">
+    <button class="action-btn" aria-label="Notifications">
+      <i class="ph ph-bell"></i>
+      <span class="badge"></span>
+    </button>
+    
+    <div class="user-profile">
+      <img src={avatar} alt="User Avatar" class="avatar" />
+      <div class="user-info">
+        <span class="user-name">{fullName}</span>
+        <span class="user-role">Super Administrador</span>
+      </div>
+      <i class="ph ph-caret-down" style="color: var(--text-secondary); margin-left: 0.25rem;"></i>
+    </div>
+  </div>
+</header>

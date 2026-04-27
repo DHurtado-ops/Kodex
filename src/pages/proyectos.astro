@@ -1,0 +1,201 @@
+---
+import DashboardLayout from '../layouts/DashboardLayout.astro';
+import { initDb, Project, Client } from '../db/index.js';
+
+await initDb();
+
+if (Astro.request.method === 'POST') {
+  try {
+    const data = await Astro.request.formData();
+    const name = data.get('name');
+    const clientId = data.get('clientId');
+    const status = data.get('status');
+    const progress = data.get('progress');
+    
+    if (name && clientId) {
+      await Project.create({
+        name: name,
+        clientId: parseInt(clientId.toString(), 10),
+        status: status || 'En progreso',
+        progress: parseInt((progress || '0').toString(), 10)
+      });
+    }
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Obtener proyectos con su cliente asociado
+const projects = await Project.findAll({
+  include: Client,
+  order: [['updatedAt', 'DESC']]
+});
+
+// Obtener clientes para el select del formulario
+const clients = await Client.findAll({ order: [['name', 'ASC']] });
+
+// Función helper para la clase de la barra
+const getProgressClass = (status: string) => {
+  if (status === 'Completado') return 'bg-emerald';
+  if (status === 'En revisión') return 'bg-amber';
+  return '';
+};
+
+// Función helper para el badge
+const getBadgeClass = (status: string) => {
+  if (status === 'Completado') return 'badge-completed';
+  if (status === 'En revisión') return 'badge-review';
+  return 'badge-active';
+};
+---
+
+<DashboardLayout title="Proyectos - Dashboard">
+  <div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
+    <div>
+      <h1 class="page-title">Proyectos</h1>
+      <p>Gestiona tus proyectos activos y archivados.</p>
+    </div>
+    <button class="btn-primary" onclick="document.getElementById('newProjectModal').style.display='flex'">
+      <i class="ph ph-plus"></i> Nuevo Proyecto
+    </button>
+  </div>
+
+  <!-- Modal para nuevo proyecto -->
+  <div id="newProjectModal" class="modal-overlay" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Crear Nuevo Proyecto</h2>
+        <button class="close-btn" onclick="document.getElementById('newProjectModal').style.display='none'"><i class="ph ph-x"></i></button>
+      </div>
+      <form method="POST" class="settings-form">
+        <div class="form-group">
+          <label for="name">Nombre del Proyecto</label>
+          <input type="text" id="name" name="name" class="form-control" required />
+        </div>
+        
+        <div class="form-group">
+          <label for="clientId">Cliente Asociado</label>
+          <select id="clientId" name="clientId" class="form-control" required>
+            <option value="">Selecciona un cliente...</option>
+            {clients.map(client => (
+              <option value={client.id}>{client.name}</option>
+            ))}
+          </select>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="status">Estado Inicial</label>
+            <select id="status" name="status" class="form-control">
+              <option value="En progreso">En progreso</option>
+              <option value="En revisión">En revisión</option>
+              <option value="Completado">Completado</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="progress">Progreso (%)</label>
+            <input type="number" id="progress" name="progress" min="0" max="100" value="0" class="form-control" />
+          </div>
+        </div>
+
+        <div class="form-actions" style="margin-top: 1rem;">
+          <button type="button" class="btn-outline" onclick="document.getElementById('newProjectModal').style.display='none'">Cancelar</button>
+          <button type="submit" class="btn-primary">Crear Proyecto</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="content-panel">
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Nombre del Proyecto</th>
+            <th>Cliente</th>
+            <th>Estado</th>
+            <th>Progreso</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {projects.map((project) => {
+            const dateStr = new Date(project.updatedAt).toLocaleDateString('es-ES', { month: 'short', day: 'numeric' });
+            return (
+              <tr>
+                <td>
+                  <div class="project-name">{project.name}</div>
+                  <div class="project-date">Actualizado el {dateStr}</div>
+                </td>
+                <td>{project.Client ? project.Client.name : 'Sin cliente'}</td>
+                <td><span class={`status ${getBadgeClass(project.status)}`}>{project.status}</span></td>
+                <td>
+                  <div class="progress-bar">
+                    <div class={`progress ${getProgressClass(project.status)}`} style={`width: ${project.progress}%`}></div>
+                  </div>
+                  <span class="progress-text">{project.progress}%</span>
+                </td>
+                <td>
+                  <button class="icon-btn"><i class="ph ph-pencil-simple"></i></button>
+                  <button class="icon-btn"><i class="ph ph-dots-three-vertical"></i></button>
+                </td>
+              </tr>
+            );
+          })}
+          
+          {projects.length === 0 && (
+            <tr>
+              <td colspan="5" style="text-align: center; padding: 2rem; color: var(--text-secondary);">
+                No hay proyectos registrados aún.
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</DashboardLayout>
+
+<style>
+  .btn-primary { background-color: var(--accent-primary); color: white; border: none; padding: 0.75rem 1.5rem; border-radius: var(--radius-md); font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; transition: background-color var(--transition-fast); }
+  .btn-primary:hover { background-color: #2563eb; }
+
+  .content-panel { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden; }
+  .table-responsive { overflow-x: auto; }
+  .data-table { width: 100%; border-collapse: collapse; text-align: left; }
+  .data-table th, .data-table td { padding: 1rem 1.5rem; border-bottom: 1px solid var(--border-color); }
+  .data-table th { background-color: rgba(0,0,0,0.2); color: var(--text-secondary); font-weight: 600; font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.05em; }
+
+  .project-name { font-weight: 600; color: var(--text-primary); }
+  .project-date { font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.25rem; }
+
+  .status { padding: 0.25rem 0.75rem; border-radius: var(--radius-full); font-size: 0.75rem; font-weight: 600; }
+  .badge-active { background-color: rgba(59, 130, 246, 0.1); color: var(--accent-primary); }
+  .badge-review { background-color: rgba(245, 158, 11, 0.1); color: #f59e0b; }
+  .badge-completed { background-color: rgba(16, 185, 129, 0.1); color: #10b981; }
+
+  .progress-bar { width: 100px; height: 6px; background-color: var(--border-color); border-radius: var(--radius-full); display: inline-block; vertical-align: middle; margin-right: 0.5rem; overflow: hidden; }
+  .progress { height: 100%; background-color: var(--accent-primary); border-radius: var(--radius-full); }
+  .bg-amber { background-color: #f59e0b; }
+  .bg-emerald { background-color: #10b981; }
+  .progress-text { font-size: 0.875rem; color: var(--text-secondary); }
+
+  .icon-btn { background: transparent; border: none; color: var(--text-secondary); font-size: 1.25rem; cursor: pointer; padding: 0.25rem; border-radius: var(--radius-md); transition: all var(--transition-fast); }
+  .icon-btn:hover { background-color: var(--bg-card-hover); color: var(--text-primary); }
+
+  /* Modal Styles */
+  .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); z-index: 1000; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(5px); }
+  .modal-content { background: var(--bg-main); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 2rem; width: 100%; max-width: 500px; box-shadow: var(--shadow-md); }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+  .modal-header h2 { margin: 0; font-size: 1.25rem; }
+  .close-btn { background: transparent; border: none; color: var(--text-secondary); font-size: 1.5rem; cursor: pointer; }
+  
+  .settings-form { display: flex; flex-direction: column; gap: 1rem; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .form-group { display: flex; flex-direction: column; gap: 0.5rem; }
+  label { font-size: 0.875rem; font-weight: 500; color: var(--text-primary); }
+  .form-control { background: var(--bg-card); border: 1px solid var(--border-color); padding: 0.75rem 1rem; border-radius: var(--radius-md); color: var(--text-primary); font-family: inherit; }
+  .form-control:focus { outline: none; border-color: var(--accent-primary); box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2); }
+  .form-actions { display: flex; justify-content: flex-end; gap: 1rem; }
+  .form-actions .btn-outline { width: auto; padding: 0.5rem 1rem; background: transparent; border: 1px solid var(--border-color); border-radius: var(--radius-md); color: var(--text-primary); cursor: pointer; }
+</style>

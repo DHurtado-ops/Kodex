@@ -1,0 +1,46 @@
+---
+import '../styles/card.css';
+
+interface Props {
+  title: string;
+  value: string;
+  icon?: string;
+  iconColor?: 'primary' | 'violet' | 'emerald' | 'amber';
+  trend?: {
+    value: string;
+    isPositive: boolean;
+    text: string;
+  };
+  class?: string;
+}
+
+const { title, value, icon, iconColor = 'primary', trend, class: className = '' } = Astro.props;
+---
+
+<div class={`card ${className}`}>
+  <div class="card-header">
+    <h3 class="card-title">{title}</h3>
+    {icon && (
+      <div class={`card-icon ${iconColor !== 'primary' ? iconColor : ''}`}>
+        <i class={`ph ${icon}`}></i>
+      </div>
+    )}
+  </div>
+  
+  <div class="card-body">
+    <div class="card-value">{value}</div>
+    {trend && (
+      <div class={`card-trend ${trend.isPositive ? 'positive' : 'negative'}`}>
+        <i class={`ph ${trend.isPositive ? 'ph-trend-up' : 'ph-trend-down'}`}></i>
+        <span>{trend.value}</span>
+        <span class="trend-text">{trend.text}</span>
+      </div>
+    )}
+  </div>
+  
+  {Astro.slots.has('default') && (
+    <div class="card-content">
+      <slot />
+    </div>
+  )}
+</div>

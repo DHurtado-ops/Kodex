@@ -1,0 +1,227 @@
+---
+import '../../ecommerce-dashboard/styles.css';
+---
+
+<div class="dashboard-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="logo">
+            <i class="ph-fill ph-storefront"></i>
+            <span>Nexus</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="#" class="active"><i class="ph ph-squares-four"></i> Dashboard</a>
+            <a href="#"><i class="ph ph-shopping-cart"></i> Pedidos</a>
+            <a href="#"><i class="ph ph-users"></i> Clientes</a>
+            <a href="#"><i class="ph ph-chart-line-up"></i> Reportes</a>
+            <a href="#"><i class="ph ph-gear"></i> Configuración</a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-title">
+                <h1>Resumen de Ventas</h1>
+                <p>Bienvenido de nuevo, aquí está lo que pasa en tu tienda hoy.</p>
+            </div>
+            <div class="header-controls">
+                <div class="filter-group">
+                    <i class="ph ph-calendar-blank"></i>
+                    <select>
+                        <option>Últimos 30 días</option>
+                        <option>Este mes</option>
+                        <option>Este año</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <i class="ph ph-globe"></i>
+                    <select>
+                        <option>Todas las regiones</option>
+                        <option>Norteamérica</option>
+                        <option>Europa</option>
+                    </select>
+                </div>
+                <div class="user-profile">
+                    <img src="https://i.pravatar.cc/150?img=11" alt="Perfil">
+                </div>
+            </div>
+        </header>
+
+        <!-- KPIs -->
+        <section class="kpi-grid">
+            <!-- KPI 1 -->
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div class="kpi-icon"><i class="ph ph-currency-dollar"></i></div>
+                    <span class="kpi-trend positive"><i class="ph ph-trend-up"></i> +12.5%</span>
+                </div>
+                <div class="kpi-body">
+                    <h3>Ingresos Totales</h3>
+                    <h2>$84,250</h2>
+                </div>
+                <div class="kpi-chart">
+                    <canvas id="chartKpi1"></canvas>
+                </div>
+            </div>
+            <!-- KPI 2 -->
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div class="kpi-icon" style="background: rgba(16, 185, 129, 0.1); color: #10b981;"><i class="ph ph-shopping-bag"></i></div>
+                    <span class="kpi-trend positive"><i class="ph ph-trend-up"></i> +4.2%</span>
+                </div>
+                <div class="kpi-body">
+                    <h3>Tasa de Conversión</h3>
+                    <h2>3.8%</h2>
+                </div>
+                <div class="kpi-chart">
+                    <canvas id="chartKpi2"></canvas>
+                </div>
+            </div>
+            <!-- KPI 3 -->
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div class="kpi-icon" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b;"><i class="ph ph-receipt"></i></div>
+                    <span class="kpi-trend negative"><i class="ph ph-trend-down"></i> -1.5%</span>
+                </div>
+                <div class="kpi-body">
+                    <h3>Valor Medio Pedido</h3>
+                    <h2>$125.40</h2>
+                </div>
+                <div class="kpi-chart">
+                    <canvas id="chartKpi3"></canvas>
+                </div>
+            </div>
+            <!-- KPI 4 -->
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div class="kpi-icon" style="background: rgba(236, 72, 153, 0.1); color: #ec4899;"><i class="ph ph-users-three"></i></div>
+                    <span class="kpi-trend positive"><i class="ph ph-trend-up"></i> +8.1%</span>
+                </div>
+                <div class="kpi-body">
+                    <h3>Usuarios Activos</h3>
+                    <h2>12,450</h2>
+                </div>
+                <div class="kpi-chart">
+                    <canvas id="chartKpi4"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Charts Section -->
+        <section class="charts-grid">
+            <!-- Main Chart -->
+            <div class="chart-card main-chart-card">
+                <div class="card-header">
+                    <h3>Tendencia de Ingresos</h3>
+                    <button class="icon-btn"><i class="ph ph-dots-three-outline"></i></button>
+                </div>
+                <div class="chart-container">
+                    <canvas id="mainChart"></canvas>
+                </div>
+            </div>
+            <!-- Secondary Chart -->
+            <div class="chart-card secondary-chart-card">
+                <div class="card-header">
+                    <h3>Ventas por Categoría</h3>
+                    <button class="icon-btn"><i class="ph ph-dots-three-outline"></i></button>
+                </div>
+                <div class="chart-container donut-container">
+                    <canvas id="donutChart"></canvas>
+                    <div class="donut-inner-text">
+                        <span>Total</span>
+                        <strong>$84.2K</strong>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Details Section -->
+        <section class="details-section">
+            <div class="card-header">
+                <h3>Top 5 Productos Más Vendidos</h3>
+                <a href="#" class="view-all">Ver todos</a>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Categoría</th>
+                            <th>Unidades</th>
+                            <th>Ingresos</th>
+                            <th>Tendencia</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <div class="product-info">
+                                    <div class="product-img"><i class="ph ph-headphones"></i></div>
+                                    <span>Auriculares Noise-Cancelling Pro</span>
+                                </div>
+                            </td>
+                            <td><span class="badge badge-tech">Electrónica</span></td>
+                            <td>1,245</td>
+                            <td>$31,125</td>
+                            <td><span class="trend-text positive"><i class="ph ph-arrow-up-right"></i> 14%</span></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="product-info">
+                                    <div class="product-img" style="background: rgba(236, 72, 153, 0.1); color: #ec4899;"><i class="ph ph-t-shirt"></i></div>
+                                    <span>Camiseta Básica Premium (Pack 3)</span>
+                                </div>
+                            </td>
+                            <td><span class="badge badge-apparel">Ropa</span></td>
+                            <td>980</td>
+                            <td>$14,700</td>
+                            <td><span class="trend-text positive"><i class="ph ph-arrow-up-right"></i> 8%</span></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="product-info">
+                                    <div class="product-img" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b;"><i class="ph ph-watch"></i></div>
+                                    <span>Smartwatch Serie 7</span>
+                                </div>
+                            </td>
+                            <td><span class="badge badge-tech">Electrónica</span></td>
+                            <td>850</td>
+                            <td>$21,250</td>
+                            <td><span class="trend-text negative"><i class="ph ph-arrow-down-right"></i> 2%</span></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="product-info">
+                                    <div class="product-img" style="background: rgba(16, 185, 129, 0.1); color: #10b981;"><i class="ph ph-armchair"></i></div>
+                                    <span>Silla Ergonómica de Oficina</span>
+                                </div>
+                            </td>
+                            <td><span class="badge badge-home">Hogar</span></td>
+                            <td>420</td>
+                            <td>$10,500</td>
+                            <td><span class="trend-text positive"><i class="ph ph-arrow-up-right"></i> 5%</span></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="product-info">
+                                    <div class="product-img" style="background: rgba(139, 92, 246, 0.1); color: #8b5cf6;"><i class="ph ph-sneaker"></i></div>
+                                    <span>Zapatillas Running X</span>
+                                </div>
+                            </td>
+                            <td><span class="badge badge-apparel">Ropa</span></td>
+                            <td>380</td>
+                            <td>$4,560</td>
+                            <td><span class="trend-text positive"><i class="ph ph-arrow-up-right"></i> 11%</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script>
+    import '../../ecommerce-dashboard/script.js';
+</script>
